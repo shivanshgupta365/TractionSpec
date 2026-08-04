@@ -1,0 +1,85 @@
+name: Release macOS app
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing GitHub release tag
+        required: true
+        default: v0.4.1
+
+permissions:
+  contents: write
+
+concurrency:
+  group: macos-release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  package-and-publish:
+    name: Build, verify, and publish Apple-silicon DMG
+    runs-on: macos-14
+    timeout-minutes: 45
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      RELEASE_TAG: ${{ inputs.tag }}
+
+    steps:
+      - name: Check out release source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Run release gates
+        run: |
+          npm run lint
+          npx tsc --noEmit
+          npm test
+
+      - name: Build Apple-silicon desktop package
+        run: npm run desktop:package
+
+      - name: Verify packaged artifact
+        run: |
+          test -f release/TractionSpec-0.4.1-arm64.dmg
+          hdiutil imageinfo release/TractionSpec-0.4.1-arm64.dmg >/dev/null
+          codesign --verify --deep --strict release/mac-arm64/TractionSpec.app
+
+      - name: Create checksum and release notes
+        run: |
+          cd release
+          shasum -a 256 TractionSpec-0.4.1-arm64.dmg > TractionSpec-0.4.1-arm64.dmg.sha256
+          cd ..
+          checksum="$(cut -d ' ' -f 1 release/TractionSpec-0.4.1-arm64.dmg.sha256)"
+          sed "s/^\- SHA-256: .*/- SHA-256: \`${checksum}\`/" docs/releases/v0.4.1.md > "$RUNNER_TEMP/release-notes.md"
+
+      - name: Attach DMG and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "$RELEASE_TAG" \
+            release/TractionSpec-0.4.1-arm64.dmg \
+            release/TractionSpec-0.4.1-arm64.dmg.sha256 \
+            --clobber
+          gh release edit "$RELEASE_TAG" \
+            --title "TractionSpec 0.4.1 — macOS" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
+            --draft=false \
+            --latest
+
+      - name: Retain a workflow copy
+        uses: actions/upload-artifact@v4
+        with:
+          name: TractionSpec-0.4.1-arm64
+          path: |
+            release/TractionSpec-0.4.1-arm64.dmg
+            release/TractionSpec-0.4.1-arm64.dmg.sha256
+          if-no-files-found: error
+          retention-days: 30

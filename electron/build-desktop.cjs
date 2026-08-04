@@ -46,7 +46,10 @@ try {
   if (mode === "dev") {
     run(path.join(projectRoot, "node_modules", ".bin", "electron"), [path.join(projectRoot, "electron", "main.cjs")]);
   } else {
-    const builderArgs = ["--mac"];
+    // TractionSpec is currently distributed as an Apple-silicon product. Keep
+    // the target explicit so release automation also produces arm64 artifacts
+    // when GitHub schedules the build on an Intel macOS runner.
+    const builderArgs = ["--mac", "--arm64"];
     if (mode === "dir") builderArgs.push("dir");
     builderArgs.push("--publish", "never", "--config.npmRebuild=false");
     run(path.join(projectRoot, "node_modules", ".bin", "electron-builder"), builderArgs);
