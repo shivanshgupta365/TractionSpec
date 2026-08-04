@@ -1,0 +1,44 @@
+# Dependencies and framework output
+node_modules/
+.next/
+out/
+dist/
+
+# Desktop packaging output
+release/
+build/icon.icns
+
+# Runtime and user data
+data/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.wal
+*.shm
+
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Test and generated output
+output/
+playwright-report/
+test-results/
+coverage/
+.playwright-cli/
+*.log
+
+# Editor and operating-system metadata
+.DS_Store
+.idea/
+.vscode/
+*.swp
+tsconfig.tsbuildinfo
+
+# Historical scratch artifact retained locally but never published
+/-

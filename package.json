@@ -1,0 +1,140 @@
+{
+  "name": "tractionspec",
+  "version": "0.4.1",
+  "description": "TractionSpec — PRD-to-GTM operating system",
+  "author": "TractionSpec",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "assets:prepare": "node electron/sync-pdf-worker.cjs",
+    "dev": "npm run assets:prepare && TRACTIONSPEC_PDF_WORKER=\"$PWD/public/pdf.worker.mjs\" next dev",
+    "build": "npm run assets:prepare && next build",
+    "start": "TRACTIONSPEC_PDF_WORKER=\"$PWD/public/pdf.worker.mjs\" next start",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "db:generate": "drizzle-kit generate",
+    "tspec": "tsx src/cli/index.ts",
+    "desktop:clean": "node electron/clean-desktop.cjs",
+    "desktop:prepare": "node electron/prepare-next.cjs",
+    "desktop:dev": "node electron/build-desktop.cjs dev",
+    "desktop:dir": "node electron/build-desktop.cjs dir",
+    "desktop:package": "node electron/build-desktop.cjs package",
+    "desktop:validate": "node electron/validate-package.cjs --launch"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.76.0",
+    "@google/genai": "^1.30.0",
+    "@xyflow/react": "^12.8.5",
+    "better-sqlite3": "^12.11.1",
+    "clsx": "^2.1.1",
+    "commander": "^14.0.0",
+    "drizzle-orm": "^0.44.4",
+    "geist": "^1.7.2",
+    "keytar": "^7.9.0",
+    "lucide-react": "^0.468.0",
+    "motion": "^12.42.2",
+    "next": "^16.0.0",
+    "next-auth": "^5.0.0-beta.29",
+    "openai": "^5.19.1",
+    "pdf-parse": "^2.4.5",
+    "pdfjs-dist": "^5.4.296",
+    "pg": "^8.16.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwind-merge": "^3.3.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@tailwindcss/postcss": "^4.1.13",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/keytar": "^4.4.0",
+    "@types/node": "^22.15.30",
+    "@types/pg": "^8.15.5",
+    "@types/react": "^19.1.13",
+    "@types/react-dom": "^19.1.9",
+    "drizzle-kit": "^0.31.4",
+    "electron": "^43.1.1",
+    "electron-builder": "^26.15.3",
+    "eslint": "^9.36.0",
+    "eslint-config-next": "^16.0.0",
+    "playwright": "^1.55.0",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^4.1.13",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
+  },
+  "build": {
+    "appId": "com.tractionspec.desktop",
+    "productName": "TractionSpec",
+    "electronVersion": "43.1.1",
+    "asar": true,
+    "npmRebuild": false,
+    "afterPack": "electron/after-pack.cjs",
+    "artifactName": "${productName}-${version}-${arch}.${ext}",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/main.cjs",
+      "electron/preload.cjs",
+      "!node_modules/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": ".next/standalone",
+        "to": "next",
+        "filter": [
+          "**/*",
+          "!data/**/*",
+          "!release/**/*",
+          "!output/**/*",
+          "!playwright-report/**/*",
+          "!test-results/**/*",
+          "!**/.env*",
+          "!**/*.sqlite*",
+          "!**/*.db*"
+        ]
+      }
+    ],
+    "mac": {
+      "icon": "build/icon.icns",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.business",
+      "darkModeSupport": true,
+      "minimumSystemVersion": "12.0",
+      "extendInfo": {
+        "NSHumanReadableCopyright": "Copyright © 2026 TractionSpec"
+      }
+    },
+    "dmg": {
+      "title": "TractionSpec ${version}",
+      "backgroundColor": "#f4f1e8",
+      "window": {
+        "width": 620,
+        "height": 420
+      },
+      "contents": [
+        {
+          "x": 175,
+          "y": 205,
+          "type": "file"
+        },
+        {
+          "x": 445,
+          "y": 205,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    }
+  }
+}
